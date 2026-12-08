@@ -41,6 +41,34 @@ function App() {
     loadTasks();
   }
 
+  async function toggleTask(task) {
+    const res = await fetch(`${API_URL}/tasks/${task.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ done: !task.done }),
+    });
+
+    if (!res.ok) {
+      setError(`Could not update task (${res.status})`);
+      return;
+    }
+
+    setError("");
+    loadTasks();
+  }
+
+  async function deleteTask(id) {
+    const res = await fetch(`${API_URL}/tasks/${id}`, { method: "DELETE" });
+
+    if (!res.ok) {
+      setError(`Could not delete task (${res.status})`);
+      return;
+    }
+
+    setError("");
+    loadTasks();
+  }
+
   return (
     <main style={{ padding: "2rem", fontFamily: "sans-serif" }}>
       <h1>TaskFlow</h1>
@@ -59,7 +87,13 @@ function App() {
       <ul>
         {tasks.map((task) => (
           <li key={task.id}>
-            {task.title} {task.done ? "(done)" : "(pending)"}
+            <input
+              type="checkbox"
+              checked={task.done}
+              onChange={() => toggleTask(task)}
+            />{" "}
+            {task.title}{" "}
+            <button onClick={() => deleteTask(task.id)}>Delete</button>
           </li>
         ))}
       </ul>
