@@ -6,6 +6,8 @@ function App() {
   const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
+  const [summary, setSummary] = useState("");
+  const [loadingSummary, setLoadingSummary] = useState(false);
 
   function loadTasks() {
     fetch(`${API_URL}/tasks`)
@@ -69,6 +71,20 @@ function App() {
     loadTasks();
   }
 
+  async function getSummary() {
+  setLoadingSummary(true);
+  try {
+    const res = await fetch(`${API_URL}/tasks/summary`);
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+    const data = await res.json();
+    setSummary(data.summary);
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setLoadingSummary(false);
+  }
+  }
+
   return (
     <main style={{ padding: "2rem", fontFamily: "sans-serif" }}>
       <h1>TaskFlow</h1>
@@ -83,6 +99,11 @@ function App() {
       </form>
 
       {error && <p style={{ color: "red" }}>Error: {error}</p>}
+      
+      <button onClick={getSummary} disabled={loadingSummary}>
+        {loadingSummary ? "Summarising..." : "Summarise tasks"}
+      </button>
+      {summary && <p>{summary}</p>}
 
       <ul>
         {tasks.map((task) => (
